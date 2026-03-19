@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unity .gitignore Prefixer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --border: #334155;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #020617 0%, #0f172a 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      width: min(1100px, calc(100% - 32px));
+      margin: 32px auto;
+    }
+
+    .hero {
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      max-width: 760px;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(10px);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.1rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font: inherit;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: 2px solid rgba(56, 189, 248, 0.35);
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 420px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      line-height: 1.45;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #062033;
+    }
+
+    .success {
+      background: var(--accent-2);
+      color: #052e16;
+    }
+
+    .ghost {
+      background: #334155;
+      color: var(--text);
+    }
+
+    .note,
+    .status {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .status.ok {
+      color: #86efac;
+    }
+
+    .footer {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    code {
+      background: rgba(148, 163, 184, 0.15);
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      textarea {
+        min-height: 280px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <h1>Unity .gitignore Prefixer</h1>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Input</h2>
+        <label for="folderName">Unity project folder name</label>
+        <input id="folderName" type="text" placeholder="e.g. MyGame" />
+
+        <div class="note">
+          Lines that are not blank, comments, or separator-only lines will be prefixed with your folder name.
+        </div>
+
+        <div class="row">
+          <button class="primary" id="generateBtn">Generate .gitignore</button>
+          <button class="ghost" id="resetBtn">Reset template</button>
+        </div>
+
+        <div id="status" class="status"></div>
+      </div>
+
+      <div class="card">
+        <h2>Output</h2>
+        <label for="outputText">Generated .gitignore</label>
+        <textarea id="outputText" placeholder="Your generated output will appear here..."></textarea>
+
+        <div class="row">
+          <button class="success" id="downloadBtn">Download .gitignore</button>
+          <button class="ghost" id="copyBtn">Copy to clipboard</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 20px;">
+      <h2>Template</h2>
+      <label for="templateText">Edit template.txt contents</label>
+      <textarea id="templateText"></textarea>
+    </section>
+
+    <p class="footer">
+
+    </p>
+  </main>
+
+  <script>
+    const defaultTemplate = `# This .gitignore file should be placed at the root of your Unity project directory
+#
+# Get latest from https://github.com/github/gitignore/blob/main/Unity.gitignore
+#
+.utmp/
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+*.log
+
+# By default unity supports Blender asset imports, *.blend1 blender files do not need to be commited to version control.
+*.blend1
+*.blend1.meta
+
+# MemoryCaptures can get excessive in size.
+# They also could contain extremely sensitive data
+/[Mm]emoryCaptures/
+
+# Recordings can get excessive in size
+/[Rr]ecordings/
+
+# Uncomment this line if you wish to ignore the asset store tools plugin
+# /[Aa]ssets/AssetStoreTools*
+
+# Autogenerated Jetbrains Rider plugin
+/[Aa]ssets/Plugins/Editor/JetBrains*
+# Jetbrains Rider personal-layer settings
+*.DotSettings.user
+
+# Visual Studio cache directory
+.vs/
+
+# Gradle cache directory
+.gradle/
+
+# Autogenerated VS/MD/Consulo solution and project files
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Unity3D generated meta files
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Unity3D generated file on crash reports
+sysinfo.txt
+
+# Mono auto generated files
+mono_crash.*
+
+# Builds
+*.apk
+*.aab
+*.unitypackage
+*.unitypackage.meta
+*.app
+
+# Crashlytics generated file
+crashlytics-build.properties
+
+# TestRunner generated files
+InitTestScene*.unity*
+
+# Addressables default ignores, before user customizations
+/ServerData
+/[Aa]ssets/StreamingAssets/aa*
+/[Aa]ssets/AddressableAssetsData/link.xml*
+/[Aa]ssets/Addressables_Temp*
+# By default, Addressables content builds will generate addressables_content_state.bin
+# files in platform-specific subfolders, for example:
+# /Assets/AddressableAssetsData/OSX/addressables_content_state.bin
+/[Aa]ssets/AddressableAssetsData/*/*.bin*
+
+# Visual Scripting auto-generated files
+/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db
+/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db.meta
+/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers
+/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers.meta
+
+# Auto-generated scenes by play mode tests
+/[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+`;
+
+    const folderInput = document.getElementById('folderName');
+    const templateText = document.getElementById('templateText');
+    const outputText = document.getElementById('outputText');
+    const status = document.getElementById('status');
+
+    templateText.value = defaultTemplate;
+
+    function shouldPrefix(line) {
+      const s = line.trim();
+      if (!s) return false;
+      if (s.startsWith('#')) return false;
+      if ([...s].every(ch => ch === '=')) return false;
+      return true;
+    }
+
+    function prefixLine(line, folder) {
+      const raw = line.replace(/\n$/, '');
+      let s = raw.trimStart();
+      const leadingWs = raw.slice(0, raw.length - s.length);
+
+      let neg = '';
+      if (s.startsWith('!')) {
+        neg = '!';
+        s = s.slice(1);
+      }
+
+      if (s.startsWith('/')) {
+        s = s.slice(1);
+      }
+
+      const normalizedFolder = folder.replace(/[\\/]+$/g, '') + '/';
+      if (s.startsWith(normalizedFolder)) {
+        return `${leadingWs}${neg}${s}`;
+      }
+
+      return `${leadingWs}${neg}${normalizedFolder}${s}`;
+    }
+
+    function buildGitignore(template, folder) {
+      return template
+        .split(/\r?\n/)
+        .map(line => shouldPrefix(line) ? prefixLine(line, folder) : line)
+        .join('\n');
+    }
+
+    function setStatus(message, type = '') {
+      status.textContent = message;
+      status.className = `status ${type}`.trim();
+    }
+
+    document.getElementById('generateBtn').addEventListener('click', () => {
+      const folder = folderInput.value.trim().replace(/^[/\\]+|[/\\]+$/g, '');
+      if (!folder) {
+        setStatus('Enter a folder name first. The website cannot read your mind. Yet.', 'error');
+        return;
+      }
+
+      const output = buildGitignore(templateText.value, folder);
+      outputText.value = output;
+      setStatus(`Generated .gitignore with prefix '${folder}/'.`, 'ok');
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      templateText.value = defaultTemplate;
+      setStatus('Template reset.', 'ok');
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      if (!outputText.value.trim()) {
+        setStatus('Generate the file first, then copy it.', 'error');
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(outputText.value);
+        setStatus('Copied to clipboard.', 'ok');
+      } catch {
+        setStatus('Clipboard copy failed. Browser being dramatic. Use manual copy.', 'error');
+      }
+    });
+
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      if (!outputText.value.trim()) {
+        setStatus('Generate the file first, then download it.', 'error');
+        return;
+      }
+
+      const blob = new Blob([outputText.value], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '.gitignore';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setStatus('Downloaded .gitignore.', 'ok');
+    });
+  </script>
+</body>
+
+</html>
